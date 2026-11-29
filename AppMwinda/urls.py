@@ -14,10 +14,15 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+from pathlib import Path
+
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.http import HttpResponse, HttpResponseNotFound
+from django.shortcuts import render
+from django.views.decorators.http import require_GET
 
 from projects.views import (
     dashboard,
@@ -34,12 +39,38 @@ from users.views import login_view, logout_view, profile_view
 from users.notifications import notifications_feed, notifications_mark_read, dismiss_onboarding
 from users.setup import setup_view
 
+
+@require_GET
+def service_worker(_request):
+    """Service worker servi à la racine pour un scope PWA global."""
+    candidates = [
+        Path(settings.BASE_DIR) / 'static' / 'js' / 'sw-mwinda.js',
+        Path(settings.STATIC_ROOT) / 'js' / 'sw-mwinda.js' if getattr(settings, 'STATIC_ROOT', None) else None,
+    ]
+    for path in candidates:
+        if path and path.exists():
+            response = HttpResponse(path.read_text(encoding='utf-8'), content_type='application/javascript')
+            response['Service-Worker-Allowed'] = '/'
+            response['Cache-Control'] = 'no-cache'
+            return response
+    return HttpResponseNotFound('Service worker introuvable')
+
+
+@require_GET
+def web_manifest(request):
+    response = render(request, 'manifest.webmanifest', content_type='application/manifest+json')
+    response['Cache-Control'] = 'public, max-age=3600'
+    return response
+
+
 urlpatterns = [
     path('admin/django/', admin.site.urls),
     path('setup/', setup_view, name='setup'),
     path('login/', login_view, name='login'),
     path('logout/', logout_view, name='logout'),
     path('profile/', profile_view, name='profile'),
+    path('sw.js', service_worker, name='service_worker'),
+    path('manifest.webmanifest', web_manifest, name='web_manifest'),
     path('api/notifications/', notifications_feed, name='notifications_feed'),
     path('api/notifications/mark-read/', notifications_mark_read, name='notifications_mark_read'),
     path('api/onboarding/dismiss/', dismiss_onboarding, name='dismiss_onboarding'),

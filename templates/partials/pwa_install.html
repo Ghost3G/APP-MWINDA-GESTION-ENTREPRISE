@@ -1,0 +1,28 @@
+{% load static %}
+<button
+    type="button"
+    id="mwPwaInstallBtn"
+    class="mw-pwa-install"
+    aria-hidden="true"
+    aria-label="Installer l’application App Mwinda"
+>
+    <img class="mw-pwa-install__icon" src="{% static 'images/pwa/icon-192.png' %}" alt="" width="28" height="28">
+    <span class="mw-pwa-install__text">
+        <strong>Installer l’application</strong>
+        <small>Accès rapide depuis le bureau</small>
+    </span>
+    <span class="mw-pwa-install__close" id="mwPwaInstallClose" role="button" aria-label="Masquer" title="Masquer">×</span>
+</button>
+
+<div class="mw-pwa-ios-tip" id="mwPwaIosTip" aria-hidden="true">
+    <div class="mw-pwa-ios-tip__card" role="dialog" aria-labelledby="mwPwaIosTitle">
+        <h3 id="mwPwaIosTitle">Installer sur iPhone / iPad</h3>
+        <p>Ajoutez App Mwinda sur l’écran d’accueil pour un accès rapide :</p>
+        <ol>
+            <li>Touchez le bouton <strong>Partager</strong> de Safari</li>
+            <li>Choisissez <strong>Sur l’écran d’accueil</strong></li>
+            <li>Confirmez avec <strong>Ajouter</strong></li>
+        </ol>
+        <button type="button" id="mwPwaIosClose">Compris</button>
+    </div>
+</div>

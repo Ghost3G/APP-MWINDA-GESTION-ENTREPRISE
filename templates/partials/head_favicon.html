@@ -1,4 +1,11 @@
 {% load static %}
 <link rel="icon" type="image/png" href="{% static 'images/logo_agence_noir.png' %}">
 <link rel="shortcut icon" type="image/png" href="{% static 'images/logo_agence_noir.png' %}">
-<link rel="apple-touch-icon" href="{% static 'images/logo_agence_noir.png' %}">
+<link rel="apple-touch-icon" href="{% static 'images/pwa/apple-touch-icon.png' %}">
+<link rel="manifest" href="{% url 'web_manifest' %}">
+<meta name="theme-color" content="#fde047">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mwinda">
+<meta name="application-name" content="App Mwinda">

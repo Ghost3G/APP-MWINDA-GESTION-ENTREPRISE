@@ -1,0 +1,33 @@
+{% load static %}
+{
+  "name": "App Mwinda",
+  "short_name": "Mwinda",
+  "description": "Application de gestion Mwinda — projets, RH, finance et suivi d'équipe.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0a0b",
+  "theme_color": "#fde047",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "{% static 'images/pwa/icon-192.png' %}",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "{% static 'images/pwa/icon-512.png' %}",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "{% static 'images/pwa/icon-512.png' %}",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
