@@ -7,7 +7,6 @@
   var iosClose = document.getElementById('mwPwaIosClose');
   if (!btn) return;
 
-  var DISMISS_KEY = 'mwinda_pwa_install_dismissed_v1';
   var deferredPrompt = null;
 
   function isStandalone() {
@@ -22,34 +21,19 @@
     return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
 
-  function isDismissed() {
-    try {
-      return localStorage.getItem(DISMISS_KEY) === '1';
-    } catch (err) {
-      return false;
-    }
-  }
-
   function showButton() {
-    if (isStandalone() || isDismissed()) return;
     btn.classList.add('is-visible');
     btn.setAttribute('aria-hidden', 'false');
   }
 
-  function hideButton() {
+  function hideButtonTemporarily() {
     btn.classList.remove('is-visible');
     btn.setAttribute('aria-hidden', 'true');
-  }
-
-  function dismiss() {
-    try {
-      localStorage.setItem(DISMISS_KEY, '1');
-    } catch (err) {
-      /* ignore */
-    }
-    hideButton();
     if (iosTip) iosTip.classList.remove('is-open');
   }
+
+  // Toujours visible (même après installation)
+  showButton();
 
   // Enregistrement du service worker (critère d'installabilité)
   if ('serviceWorker' in navigator) {
@@ -68,16 +52,19 @@
 
   window.addEventListener('appinstalled', function () {
     deferredPrompt = null;
-    hideButton();
-  });
-
-  // iOS / navigateurs sans beforeinstallprompt : proposer le guide
-  if (!isStandalone() && !isDismissed() && isIos()) {
     showButton();
-  }
+  });
 
   btn.addEventListener('click', function (event) {
     if (event.target === closeBtn || (closeBtn && closeBtn.contains(event.target))) {
+      return;
+    }
+
+    if (isStandalone()) {
+      window.alert(
+        'App Mwinda est déjà installée sur cet appareil.\n' +
+          'Retrouvez l’icône sur votre bureau ou écran d’accueil.'
+      );
       return;
     }
 
@@ -85,6 +72,7 @@
       deferredPrompt.prompt();
       deferredPrompt.userChoice.finally(function () {
         deferredPrompt = null;
+        showButton();
       });
       return;
     }
@@ -94,7 +82,6 @@
       return;
     }
 
-    // Autres cas : tenter d'ouvrir le menu navigateur via info
     window.alert(
       'Pour installer App Mwinda :\n' +
         '• Chrome / Edge : menu ⋮ → « Installer l’application »\n' +
@@ -106,7 +93,8 @@
     closeBtn.addEventListener('click', function (event) {
       event.preventDefault();
       event.stopPropagation();
-      dismiss();
+      // Masque seulement pour cette page ; réapparaît à la prochaine visite
+      hideButtonTemporarily();
     });
   }
 
@@ -117,9 +105,5 @@
     iosTip.addEventListener('click', function (event) {
       if (event.target === iosTip) iosTip.classList.remove('is-open');
     });
-  }
-
-  if (isStandalone()) {
-    hideButton();
   }
 })();
