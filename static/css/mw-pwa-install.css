@@ -129,13 +129,44 @@
   line-height: 1.5;
 }
 
-.mw-pwa-ios-tip__card button {
+.mw-pwa-ios-tip__note {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #d4d4d8;
+}
+
+.mw-pwa-ios-tip__alert {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(253, 224, 71, 0.12);
+  border: 1px solid rgba(253, 224, 71, 0.35);
+  color: #fef08a;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.mw-pwa-ios-tip__copy {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #fde047;
+  color: #111827;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mw-pwa-ios-tip__card > button#mwPwaIosClose {
   width: 100%;
   padding: 11px 14px;
   border: 0;
   border-radius: 12px;
-  background: #fde047;
-  color: #111827;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f4f5;
   font-weight: 800;
   cursor: pointer;
 }

@@ -17,9 +17,20 @@
 <div class="mw-pwa-ios-tip" id="mwPwaIosTip" aria-hidden="true">
     <div class="mw-pwa-ios-tip__card" role="dialog" aria-labelledby="mwPwaIosTitle">
         <h3 id="mwPwaIosTitle">Installer sur iPhone / iPad</h3>
-        <p>Ajoutez App Mwinda sur l’écran d’accueil pour un accès rapide :</p>
-        <ol>
-            <li>Touchez le bouton <strong>Partager</strong> de Safari</li>
+        <p class="mw-pwa-ios-tip__note" id="mwPwaIosNote">
+            Sur iPhone, Apple n’autorise pas l’installation en 1 clic.
+            Il faut passer par <strong>Safari</strong>.
+        </p>
+
+        <div class="mw-pwa-ios-tip__alert" id="mwPwaNotSafari" hidden>
+            Vous n’êtes pas dans Safari (ex. Google / Chrome).
+            Ouvrez d’abord ce lien dans <strong>Safari</strong>.
+            <button type="button" class="mw-pwa-ios-tip__copy" id="mwPwaCopyLink">Copier le lien</button>
+        </div>
+
+        <ol id="mwPwaIosSteps">
+            <li>Ouvrez le site dans <strong>Safari</strong></li>
+            <li>Touchez le bouton <strong>Partager</strong> <span aria-hidden="true">□↑</span></li>
             <li>Choisissez <strong>Sur l’écran d’accueil</strong></li>
             <li>Confirmez avec <strong>Ajouter</strong></li>
         </ol>
