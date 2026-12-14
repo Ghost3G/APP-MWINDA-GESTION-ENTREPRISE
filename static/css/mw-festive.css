@@ -1,10 +1,12 @@
-/* Touche festive discrète (1er déc. → 6 janv.) — logo + bandeau */
+/* Touche festive (1er déc. → 6 janv.) — logo + bandeau animé */
 .brand-mark--festive,
 .logo-festive {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
+    z-index: 2;
 }
 
 .brand-mark--festive .logo-image,
@@ -39,29 +41,199 @@
     height: 28px;
 }
 
-/* Légère touche sur le bandeau jaune */
 .app-header--festive {
+    position: sticky;
+    overflow: hidden;
     box-shadow:
         0 10px 30px rgba(0, 0, 0, 0.2),
         0 0 0 1px rgba(220, 38, 38, 0.12),
-        inset 0 -2px 0 rgba(22, 163, 74, 0.35) !important;
+        inset 0 -3px 0 rgba(22, 163, 74, 0.45) !important;
 }
 
-.app-header--festive::after {
-    content: "Joyeuses fêtes";
+.app-header--festive .header-actions {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+}
+
+/* Bandeau central permanent : Joyeux Noël / Bonne Année */
+.festive-banner {
     position: absolute;
     left: 50%;
-    bottom: 4px;
-    transform: translateX(-50%);
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: rgba(17, 24, 39, 0.55);
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(52vw, 520px);
+    height: 44px;
+    display: grid;
+    place-items: center;
     pointer-events: none;
-    white-space: nowrap;
+    z-index: 1;
+    overflow: hidden;
 }
 
-@media (max-width: 720px) {
+.festive-banner__glow {
+    position: absolute;
+    inset: 4px 10%;
+    border-radius: 999px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.35),
+        rgba(220, 38, 38, 0.18),
+        rgba(255, 255, 255, 0.35),
+        transparent
+    );
+    filter: blur(8px);
+    animation: festive-glow 3.2s ease-in-out infinite;
+}
+
+.festive-banner__stage {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+}
+
+.festive-banner__msg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(0.85rem, 2.1vw, 1.15rem);
+    letter-spacing: 0.04em;
+    color: #111827;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+    animation: festive-msg 8s ease-in-out infinite;
+}
+
+.festive-banner__msg--ny {
+    animation-delay: -4s;
+}
+
+.festive-banner__msg strong {
+    color: #991b1b;
+    font-weight: 800;
+}
+
+.festive-banner__msg em {
+    font-style: normal;
+    color: #14532d;
+}
+
+.festive-banner__spark {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #dc2626;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+    animation: festive-spark 1.4s ease-in-out infinite;
+}
+
+.festive-banner__spark--green {
+    background: #16a34a;
+    animation-delay: 0.35s;
+}
+
+/* Flocons légers dans le bandeau */
+.festive-banner__snow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.festive-banner__flake {
+    position: absolute;
+    top: -8px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    opacity: 0;
+    animation: festive-flake linear infinite;
+}
+
+.festive-banner__flake:nth-child(odd) {
+    width: 3px;
+    height: 3px;
+    background: rgba(220, 38, 38, 0.55);
+}
+
+@keyframes festive-glow {
+    0%, 100% { opacity: 0.45; transform: scaleX(0.92); }
+    50% { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes festive-msg {
+    0%, 8% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+    14%, 42% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    50%, 100% {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.97);
+    }
+}
+
+@keyframes festive-spark {
+    0%, 100% { transform: scale(0.75); opacity: 0.55; }
+    50% { transform: scale(1.25); opacity: 1; }
+}
+
+@keyframes festive-flake {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0);
+    }
+    15% { opacity: 0.9; }
+    100% {
+        opacity: 0;
+        transform: translate3d(var(--fx, 12px), 52px, 0);
+    }
+}
+
+@media (max-width: 900px) {
+    .festive-banner {
+        width: min(42vw, 280px);
+    }
+
+    .festive-banner__msg {
+        font-size: 0.78rem;
+        gap: 6px;
+    }
+}
+
+@media (max-width: 640px) {
+    .festive-banner {
+        width: min(36vw, 150px);
+        height: 36px;
+    }
+
+    .festive-banner__msg {
+        font-size: 0.62rem;
+        letter-spacing: 0.02em;
+        gap: 4px;
+    }
+
+    .festive-banner__spark {
+        width: 5px;
+        height: 5px;
+    }
+
     .festive-santa-hat {
         width: 22px;
         height: 18px;
@@ -74,9 +246,23 @@
         height: 22px;
         top: -10px;
     }
+}
 
-    .app-header--festive::after {
-        font-size: 0.55rem;
-        bottom: 2px;
+@media (prefers-reduced-motion: reduce) {
+    .festive-banner__glow,
+    .festive-banner__msg,
+    .festive-banner__spark,
+    .festive-banner__flake {
+        animation: none !important;
+    }
+
+    .festive-banner__msg {
+        opacity: 1 !important;
+        transform: none !important;
+        position: static;
+    }
+
+    .festive-banner__msg--ny {
+        display: none;
     }
 }

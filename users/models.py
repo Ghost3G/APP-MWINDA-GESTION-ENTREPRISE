@@ -28,7 +28,6 @@ class User(AbstractUser):
     DIRECTION_CHOICES = TECH_BRANCH_CHOICES
     BRANCH_CHOICES = TECH_BRANCH_CHOICES
     COMPETENCY_PROFILE_CHOICES = (
-        ('auto', 'Auto (déduit du profil)'),
         ('commercial', 'Commercial'),
         ('finance', 'Finance'),
         ('logistique', 'Logistique'),
@@ -55,9 +54,11 @@ class User(AbstractUser):
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
     has_seen_guide = models.BooleanField(default=False)
     competency_profile = models.CharField(
+        'profil métier',
         max_length=40,
         choices=COMPETENCY_PROFILE_CHOICES,
-        default='auto',
+        default='metal_design',
+        help_text='Profil défini manuellement (plus de déduction automatique).',
     )
     # Capacités métier (complètent les usernames hardcodés — gérables en admin)
     is_hr_officer = models.BooleanField(

@@ -110,34 +110,23 @@ def _required_profiles_for_task(title: str, project_branch: str):
 
 
 def _member_primary_profile(member, project_branch):
-    competency = (getattr(member, 'competency_profile', 'auto') or 'auto').strip().lower()
-    if competency != 'auto':
+    """Profil métier défini manuellement sur l'utilisateur (plus de déduction auto)."""
+    competency = (getattr(member, 'competency_profile', '') or '').strip().lower()
+    if competency:
         return competency
-
-    org = (getattr(member, 'org_group', '') or '').strip().lower()
-    if org in {'commercial', 'finance', 'logistique'}:
-        return org
-    return normalize_branch(getattr(member, 'direction', None) or project_branch)
+    return normalize_branch(project_branch or getattr(member, 'direction', None) or 'metal_design')
 
 
 def _user_matches_any_profile(user, profiles):
     if not profiles:
         return True
-    blob = _text_blob(user)
+    competency = (getattr(user, 'competency_profile', '') or '').strip().lower()
+    # Matching strict sur le profil métier saisi manuellement.
+    if competency:
+        return competency in profiles
     user_direction = normalize_branch(getattr(user, 'direction', None) or '')
     org = (getattr(user, 'org_group', '') or '').lower()
-    competency = (getattr(user, 'competency_profile', 'auto') or 'auto').lower()
-    # Si la compétence est explicitement définie, elle devient prioritaire et stricte.
-    if competency != 'auto' and competency not in profiles:
-        return False
-
-    for profile in profiles:
-        if profile in {org, user_direction, competency}:
-            return True
-        for hint in PROFILE_COMPETENCY_HINTS.get(profile, (profile,)):
-            if hint and hint in blob:
-                return True
-    return False
+    return any(profile in {org, user_direction} for profile in profiles)
 
 
 def _score_agent_for_task(user, title, project_branch, workload):

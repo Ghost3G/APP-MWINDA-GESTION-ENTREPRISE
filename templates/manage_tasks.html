@@ -175,8 +175,7 @@
                     <div>
                         <h1>Tâches</h1>
                         <p>
-                            Planification et suivi des tâches par projet.
-                            Affectation assistée selon les profils agents, puis pilotage de l’avancement.
+                            Suivi des tâches par projet. Chaque tâche est créée et assignée manuellement.
                         </p>
                     </div>
                     <div class="header-actions">
@@ -189,41 +188,6 @@
                         <div class="message {{ message.tags }}">{{ message }}</div>
                     {% endfor %}
                 {% endif %}
-
-                <div class="panel" id="smartPlanPanel">
-                    <div class="panel-head">
-                        <h3>Planification auto — IA + règles</h3>
-                        <span class="work-meta">
-                            {% if ai_assignment_enabled %}Assistance IA active{% else %}Mode règles métier{% endif %}
-                        </span>
-                    </div>
-                    <p style="margin:0 0 12px;color:#a1a1aa;font-size:13px;">
-                        Génère les tâches du processus et les affecte selon le profil de chaque membre.
-                        Proposition assistée si disponible, sinon application des règles métier.
-                        Les tâches déjà présentes ne sont pas écrasées.
-                    </p>
-                    <form method="POST" class="filters">
-                        {% csrf_token %}
-                        <input type="hidden" name="action" value="smart_plan">
-                        <div class="form-group">
-                            <label>Projet</label>
-                            <select name="project_id" required>
-                                <option value="">Choisir…</option>
-                                {% for project in projects %}
-                                    <option value="{{ project.id }}" {% if selected_project_id == project.id|stringformat:"s" %}selected{% endif %}>{{ project.name }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Mode</label>
-                            <select name="use_ai">
-                                <option value="1" selected>IA puis règles (recommandé)</option>
-                                <option value="0">Règles métier uniquement</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn-primary">Générer / compléter le plan</button>
-                    </form>
-                </div>
 
                 <div class="stats-row">
                     <a class="stat-pill {% if focus == 'open' and not selected_status %}active{% endif %}" href="?focus=open{% if selected_project_id %}&project_id={{ selected_project_id }}{% endif %}{% if selected_assigned_to_id %}&assigned_to_id={{ selected_assigned_to_id }}{% endif %}{% if selected_department %}&department={{ selected_department }}{% endif %}">
@@ -471,41 +435,6 @@
                     </form>
                 </div>
 
-                <div class="panel">
-                    <details class="admin-tools">
-                        <summary>Outils avancés — modèles par branche</summary>
-                        <p style="color:#6b7280; font-size:13px; margin:10px 0;">Ajoute les tâches types d’une branche sur un agent/projet.</p>
-                        <form method="POST" class="filters">
-                            {% csrf_token %}
-                            <input type="hidden" name="action" value="apply_template">
-                            <div class="form-group">
-                                <label>Projet</label>
-                                <select name="project_id" required>
-                                    {% for project in projects %}
-                                        <option value="{{ project.id }}">{{ project.name }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Agent</label>
-                                <select name="assigned_to_id" required>
-                                    {% for agent in agents %}
-                                        <option value="{{ agent.id }}">{{ agent.get_labeled_name }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Modèle</label>
-                                <select name="department">
-                                    {% for value, label in direction_choices %}
-                                        <option value="{{ value }}">{{ label }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <button type="submit" class="btn-primary">Appliquer</button>
-                        </form>
-                    </details>
-                </div>
             </div>
         </main>
     </div>

@@ -775,10 +775,11 @@
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <label>Compétence principale (IA)</label>
+                                    <label>Profil métier</label>
                                     <select name="competency_profile" required>
+                                        <option value="">— Choisir —</option>
                                         {% for value, label in competency_profile_choices %}
-                                            <option value="{{ value }}" {% if value == 'auto' %}selected{% endif %}>{{ label }}</option>
+                                            <option value="{{ value }}">{{ label }}</option>
                                         {% endfor %}
                                     </select>
                                 </div>
@@ -850,7 +851,7 @@
                             </div>
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label>Compétence principale (IA)</label>
+                                    <label>Profil métier</label>
                                     <select name="competency_profile" id="edit_competency_profile" required>
                                         {% for value, label in competency_profile_choices %}
                                             <option value="{{ value }}">{{ label }}</option>
@@ -913,7 +914,7 @@
                                             <strong>{{ user.get_direction_display }}</strong>
                                         </div>
                                         <div class="agent-card__meta-row">
-                                            <span>Compétence</span>
+                                            <span>Profil métier</span>
                                             <strong>{{ user.get_competency_profile_display }}</strong>
                                         </div>
                                         <div class="agent-card__meta-row">
@@ -1020,7 +1021,7 @@
             document.getElementById('edit_role').value = button.dataset.role || 'agent';
             document.getElementById('edit_department').value = button.dataset.department || 'technique';
             document.getElementById('edit_direction').value = button.dataset.direction || 'metal_design';
-            document.getElementById('edit_competency_profile').value = button.dataset.competencyProfile || 'auto';
+            document.getElementById('edit_competency_profile').value = button.dataset.competencyProfile || 'metal_design';
             document.getElementById('edit_phone').value = button.dataset.phone || '';
             document.getElementById('edit_is_active').checked = button.dataset.isActive === 'true';
             document.getElementById('edit_password').value = '';

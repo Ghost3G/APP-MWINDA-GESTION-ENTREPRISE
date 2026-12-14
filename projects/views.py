@@ -16,16 +16,13 @@ from .models import AgentTimeEntry, ProjectAssignmentNotification, ProjectTask, 
 from .branches import TECH_BRANCH_CHOICES, TECH_DEPARTMENT_LABEL, normalize_branch, is_valid_branch
 from .task_services import (
     DEPARTMENT_TASK_TEMPLATES,
-    ensure_project_tasks,
     get_task_for_user,
     set_task_status,
     build_dashboard_tasks,
     create_project_task,
-    apply_department_template,
     update_project_task,
     notify_task_assignment,
 )
-from .assignment import ai_available, apply_member_competency_tasks, apply_smart_project_plan
 from .photos import (
     MAX_PROJECT_PHOTOS,
     attach_project_photos,
@@ -507,52 +504,11 @@ def _handle_task_management_post(request, default_project_id=None):
         messages.success(request, f"Tâche « {title} » supprimée.")
         return
 
-    if action == 'apply_template':
-        project_id = request.POST.get('project_id', '').strip() or (str(default_project_id) if default_project_id else '')
-        assigned_to_id = request.POST.get('assigned_to_id', '').strip()
-        department = request.POST.get('department', '').strip()
-
-        project = get_object_or_404(Project, id=project_id)
-        assignee = get_object_or_404(User, id=assigned_to_id)
-        if not project.members.filter(id=assignee.id).exists():
-            messages.error(request, "L'agent doit être membre du projet.")
-            return
-
-        created = apply_department_template(
-            project,
-            assignee,
-            department=department or assignee.direction,
-            actor=request.user,
+    if action in {'apply_template', 'smart_plan'}:
+        messages.error(
+            request,
+            "La génération automatique de tâches est désactivée. Assignez chaque tâche manuellement.",
         )
-        if created:
-            messages.success(request, f"{created} tâche(s) ajoutée(s) depuis le modèle département.")
-        else:
-            messages.info(request, "Toutes les tâches du modèle existent déjà pour cet agent.")
-        return
-
-    if action == 'smart_plan':
-        project_id = request.POST.get('project_id', '').strip() or (str(default_project_id) if default_project_id else '')
-        use_ai = request.POST.get('use_ai', '1').strip() != '0'
-        if not project_id:
-            messages.error(request, "Sélectionnez un projet pour la planification auto.")
-            return
-
-        project = get_object_or_404(Project, id=project_id)
-        if not project.members.exists():
-            messages.error(request, "Ajoutez d'abord des membres au projet.")
-            return
-
-        result = apply_smart_project_plan(project, actor=request.user, use_ai=use_ai)
-        source = result.get('source')
-        if result.get('created'):
-            detail = f" ({'IA' if source == 'ai' else 'règles métier'})"
-            messages.success(request, f"{result['message']}{detail}")
-        else:
-            hint = ''
-            if use_ai and not ai_available():
-                hint = " Astuce : définissez OPENAI_API_KEY pour activer l'IA (les règles restent actives)."
-            messages.info(request, f"{result['message']}{hint}")
-        return
         return
 
     messages.error(request, "Action non reconnue.")
@@ -1702,7 +1658,7 @@ def manage_tasks(request):
         'selected_status': status,
         'is_admin': request.user.is_superuser or request.user.role == 'admin',
         'is_management': True,
-        'ai_assignment_enabled': ai_available(),
+        'ai_assignment_enabled': False,
     }
     from reports.chart_data import build_tasks_manage_charts
 

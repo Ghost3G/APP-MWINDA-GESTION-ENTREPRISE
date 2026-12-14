@@ -294,8 +294,10 @@ def users_directory(request):
                 errors.append("Le département sélectionné est invalide.")
             if direction not in valid_directions:
                 errors.append("La branche sélectionnée est invalide.")
-            if competency_profile not in valid_competencies:
-                errors.append("La compétence principale sélectionnée est invalide.")
+            if not competency_profile or competency_profile == 'auto':
+                errors.append("Choisissez le profil métier de l'agent (obligatoire, pas d'auto).")
+            elif competency_profile not in valid_competencies:
+                errors.append("Le profil métier sélectionné est invalide.")
 
             if user.id == request.user.id and role != 'admin':
                 errors.append("Vous ne pouvez pas retirer votre propre rôle administrateur.")
@@ -343,7 +345,7 @@ def users_directory(request):
             or 'technique'
         )
         direction = request.POST.get('direction', 'metal_design').strip() or 'metal_design'
-        competency_profile = request.POST.get('competency_profile', 'auto').strip() or 'auto'
+        competency_profile = request.POST.get('competency_profile', '').strip()
 
         errors = []
         if not username:
@@ -366,8 +368,10 @@ def users_directory(request):
             errors.append("Le département sélectionné est invalide.")
         if direction not in valid_directions:
             errors.append("La branche sélectionnée est invalide.")
-        if competency_profile not in valid_competencies:
-            errors.append("La compétence principale sélectionnée est invalide.")
+        if not competency_profile or competency_profile == 'auto':
+            errors.append("Choisissez le profil métier de l'agent (obligatoire, pas d'auto).")
+        elif competency_profile not in valid_competencies:
+            errors.append("Le profil métier sélectionné est invalide.")
         if not password:
             errors.append("Le mot de passe est requis.")
         elif len(password) < 10:
