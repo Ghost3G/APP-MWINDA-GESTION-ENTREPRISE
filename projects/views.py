@@ -386,6 +386,36 @@ def _block_if_checklist_incomplete(request, project):
     return True
 
 
+def _handle_task_validation_post(request):
+    """Validation double : agent marque fait, DT/Ass valide."""
+    from .task_validation import mark_agent_done, mark_dt_validated, reset_task_validation
+
+    action = request.POST.get('action', '').strip()
+    task = get_object_or_404(
+        ProjectTask.objects.select_related('project', 'assigned_to'),
+        id=request.POST.get('task_id', '').strip() or 0,
+    )
+    if not can_access_project(request.user, task.project):
+        messages.error(request, "Accès projet refusé.")
+        return False
+
+    if action == 'task_agent_done':
+        ok, msg = mark_agent_done(task, request.user)
+    elif action == 'task_dt_validate':
+        ok, msg = mark_dt_validated(task, request.user)
+    elif action == 'task_dt_reset':
+        ok, msg = reset_task_validation(task, request.user)
+    else:
+        messages.error(request, "Action de validation inconnue.")
+        return False
+
+    if ok:
+        messages.success(request, msg)
+    else:
+        messages.error(request, msg)
+    return ok
+
+
 def _handle_task_management_post(request, default_project_id=None):
     action = request.POST.get('action', '').strip()
 
@@ -1126,9 +1156,16 @@ def project_recap(request):
 
 @login_required(login_url='login')
 def projects_list(request):
+    from django.db.models import Prefetch
+
     projects = accessible_projects(request.user).select_related(
         'manager', 'technical_director', 'commercial_agent', 'client'
-    ).prefetch_related('members', 'photos', 'checklist_items')
+    ).prefetch_related(
+        'members',
+        'photos',
+        'checklist_items',
+        Prefetch('tasks', queryset=ProjectTask.objects.select_related('assigned_to').order_by('order', 'id')),
+    )
 
     status = request.GET.get('status', '').strip()
     branch = request.GET.get('branch', '').strip()
@@ -1140,13 +1177,18 @@ def projects_list(request):
     is_manager = can_manage_projects(request.user)
 
     if request.method == 'POST':
+        action = request.POST.get('action', 'create').strip() or 'create'
+
+        # Validation tâches : agent concerné ou DT/Ass
+        if action in {'task_agent_done', 'task_dt_validate', 'task_dt_reset'}:
+            _handle_task_validation_post(request)
+            return redirect(_safe_next_path(request.POST.get('next'), '/projects/'))
+
         if not is_manager:
             return HttpResponseForbidden(
                 "La création et la modification des projets sont réservées "
                 "au service technique autorisé."
             )
-
-        action = request.POST.get('action', 'create').strip() or 'create'
 
         if action == 'toggle_checklist':
             project = get_object_or_404(Project, id=request.POST.get('project_id', '').strip() or 0)
@@ -1322,11 +1364,6 @@ def projects_list(request):
                 if stakeholder and stakeholder not in members:
                     members.append(stakeholder)
             project.members.set(members)
-            added_members = [member for member in members if member.id not in previous_member_ids]
-            added_tasks = 0
-            for member in added_members:
-                result = apply_member_competency_tasks(project, member, actor=request.user, use_ai=True)
-                added_tasks += int((result or {}).get('created') or 0)
             notify_commercial_on_project(project, actor=request.user, members=members)
             if project_status == 'awaiting_delivery' and previous_status != 'awaiting_delivery':
                 notified = notify_logistics_awaiting_delivery(project, actor=request.user)
@@ -1341,13 +1378,7 @@ def projects_list(request):
                         'Projet mis à jour. Aucun compte Logistique actif à notifier.',
                     )
             else:
-                if added_tasks:
-                    messages.success(
-                        request,
-                        f"Projet mis à jour. {added_tasks} tâche(s) créée(s) selon la compétence des nouveaux agents.",
-                    )
-                else:
-                    messages.success(request, "Projet mis à jour.")
+                messages.success(request, "Projet mis à jour.")
             return redirect('projects_list')
 
         if not all([name, description, start_date, end_date]):
@@ -1411,24 +1442,13 @@ def projects_list(request):
             if stakeholder and stakeholder not in members:
                 members.append(stakeholder)
         project.members.set(members)
-        plan_result = ensure_project_tasks(project, actor=request.user, use_ai=True)
-        competency_created = 0
-        for member in members:
-            result = apply_member_competency_tasks(project, member, actor=request.user, use_ai=True)
-            competency_created += int((result or {}).get('created') or 0)
+        # Tâches manuelles uniquement : pas de génération automatique
         notify_commercial_on_project(project, actor=request.user, members=members)
         notify_assigned_members_by_message(project, actor=request.user, members=members)
-
-        created_n = (plan_result or {}).get('created') or 0
-        source = (plan_result or {}).get('source') or 'rules'
-        if created_n:
-            via = 'IA' if source == 'ai' else 'règles métier'
-            messages.success(
-                request,
-                f"Projet créé avec succès. {created_n + competency_created} tâche(s) planifiée(s) automatiquement ({via}).",
-            )
-        else:
-            messages.success(request, "Projet créé avec succès.")
+        messages.success(
+            request,
+            "Projet créé avec succès. Assignez les tâches manuellement à chaque agent.",
+        )
         return redirect('projects_list')
 
     ProjectAssignmentNotification.objects.filter(
@@ -1520,11 +1540,15 @@ def project_detail(request, project_id):
         is_read=False,
     ).update(is_read=True)
 
-    if request.method == 'POST' and is_manager_role:
-        _handle_task_management_post(request, default_project_id=project.id)
-        return redirect('project_detail', project_id=project.id)
-
-    ensure_project_tasks(project)
+    if request.method == 'POST':
+        action = request.POST.get('action', '').strip()
+        if action in {'task_agent_done', 'task_dt_validate', 'task_dt_reset'}:
+            _handle_task_validation_post(request)
+            return redirect('project_detail', project_id=project.id)
+        if is_manager_role or can_manage_projects(request.user):
+            _handle_task_management_post(request, default_project_id=project.id)
+            return redirect('project_detail', project_id=project.id)
+        return HttpResponseForbidden("Action non autorisée.")
 
     project_tasks = ProjectTask.objects.filter(project=project).select_related('assigned_to').order_by('assigned_to__username', 'order')
     tasks_by_member = {}
@@ -1537,15 +1561,23 @@ def project_detail(request, project_id):
                 'pending': 0,
                 'in_progress': 0,
                 'done': 0,
+                'awaiting': 0,
+                'validated': 0,
             }
         tasks_by_member[member_key]['tasks'].append(task)
         tasks_by_member[member_key][task.status] += 1
+        if task.dt_validated:
+            tasks_by_member[member_key]['validated'] += 1
+        elif task.agent_done:
+            tasks_by_member[member_key]['awaiting'] += 1
 
     context = {
         'project': project,
         'is_admin': request.user.is_superuser or request.user.role == 'admin',
         'is_management': is_manager_role,
+        'can_manage_project_tasks': can_manage_projects(request.user),
         'can_toggle_checklist': can_manage_projects(request.user),
+        'task_progress': project.task_progress_summary(),
         'tasks_by_member': list(tasks_by_member.values()),
         'direction_labels': dict(TECH_BRANCH_CHOICES),
         'direction_choices': TECH_BRANCH_CHOICES,

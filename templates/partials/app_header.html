@@ -1,9 +1,22 @@
 {% load static %}
+{% now "m" as festive_m %}
+{% now "d" as festive_d %}
+{% if festive_m == "12" or festive_m == "01" and festive_d <= "06" %}
+<header class="app-header app-header--festive">
+{% else %}
 <header class="app-header">
+{% endif %}
     <button class="menu-toggle" aria-label="Ouvrir le menu">☰</button>
+    {% if festive_m == "12" or festive_m == "01" and festive_d <= "06" %}
+    <div class="brand-mark brand-mark--festive">
+        <img src="{% static 'images/logo_agence_noir.png' %}" alt="AppMwinda Logo" class="logo-image">
+        {% include "partials/festive_santa_hat.html" %}
+    </div>
+    {% else %}
     <div class="brand-mark">
         <img src="{% static 'images/logo_agence_noir.png' %}" alt="AppMwinda Logo" class="logo-image">
     </div>
+    {% endif %}
     <div class="header-actions">
         {% if request.user.is_authenticated %}
         <div class="notif-center" id="notifCenter">
@@ -38,6 +51,7 @@
     {% include "partials/deadline_ticker.html" %}
     {% include "partials/logout_countdown_banner.html" %}
 {% endif %}
+{% include "partials/new_year_greeting.html" %}
 {% include "partials/pwa_install.html" %}
 <script>
 (() => {

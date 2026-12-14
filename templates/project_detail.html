@@ -251,6 +251,7 @@
                     <p style="line-height:1.6; color:#d4d4d8;">{{ project.description }}</p>
 
                     {% include "partials/project_checklist.html" with checklist_next=request.path %}
+                    {% include "partials/project_task_progress.html" %}
 
                     <h3 style="margin: 18px 0 6px 0;">Membres assignés</h3>
                     <div class="members-wrap">
@@ -264,10 +265,10 @@
                         {% endfor %}
                     </div>
 
-                    {% if is_management %}
+                    {% if can_manage_project_tasks or is_management %}
                     <div class="mgmt-panel">
-                        <h3 style="margin:0 0 6px;">Assigner une tâche sur ce projet</h3>
-                        <p style="margin:0; color:#a1a1aa; font-size:14px;">Ajoutez une tâche personnalisée ou appliquez le modèle du département.</p>
+                        <h3 style="margin:0 0 6px;">Assigner une tâche manuellement</h3>
+                        <p style="margin:0; color:#a1a1aa; font-size:14px;">Dites à chaque agent exactement ce qu’il doit faire.</p>
 
                         <form method="POST" class="mgmt-form">
                             {% csrf_token %}
@@ -294,41 +295,8 @@
                                     {% endfor %}
                                 </select>
                             </div>
-                            <div>
-                                <label>Statut</label>
-                                <select name="status">
-                                    {% for value, label in status_choices %}
-                                        <option value="{{ value }}">{{ label }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
                             <div style="display:flex; align-items:end;">
                                 <button type="submit" class="btn-yellow">+ Assigner</button>
-                            </div>
-                        </form>
-
-                        <form method="POST" class="mgmt-form" style="margin-top:14px;">
-                            {% csrf_token %}
-                            <input type="hidden" name="action" value="apply_template">
-                            <input type="hidden" name="project_id" value="{{ project.id }}">
-                            <div>
-                                <label>Agent (modèle)</label>
-                                <select name="assigned_to_id" required>
-                                    {% for member in project_members %}
-                                        <option value="{{ member.id }}">{{ member.get_labeled_name }} ({{ member.get_competency_profile_display }})</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <div>
-                                <label>Modèle département</label>
-                                <select name="department">
-                                    {% for value, label in branch_choices %}
-                                        <option value="{{ value }}" {% if value == project.branch %}selected{% endif %}>{{ label }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <div style="display:flex; align-items:end;">
-                                <button type="submit" class="btn-yellow">Appliquer le modèle</button>
                             </div>
                         </form>
 
@@ -347,42 +315,59 @@
                                 <span class="member-competency">· {{ group.member.get_competency_profile_display }}</span>
                             </strong>
                             <span style="color:#a1a1aa; font-size:13px;">
-                                {{ group.done }}/{{ group.tasks|length }} terminées
-                                · {{ group.in_progress }} en cours · {{ group.pending }} à faire
+                                {{ group.validated|default:group.done }}/{{ group.tasks|length }} validées
+                                {% if group.awaiting %} · {{ group.awaiting }} attente DT{% endif %}
                             </span>
                         </div>
                         {% for task in group.tasks %}
                         <div class="task-row">
                             <span>{{ task.title }}</span>
                             <div class="task-actions">
-                                <span class="task-status-badge task-status-{{ task.status }}">{{ task.get_status_display }}</span>
-                                {% if is_management %}
-                                <form method="POST" class="inline-form" style="display:inline-flex; gap:4px;">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="action" value="update">
-                                    <input type="hidden" name="task_id" value="{{ task.id }}">
-                                    <input type="hidden" name="title" value="{{ task.title }}">
-                                    <input type="hidden" name="assigned_to_id" value="{{ task.assigned_to_id }}">
-                                    <input type="hidden" name="department" value="{{ task.department }}">
-                                    <select name="status" onchange="this.form.submit()" style="font-size:12px; padding:4px;">
-                                        {% for value, label in status_choices %}
-                                            <option value="{{ value }}" {% if value == task.status %}selected{% endif %}>{{ label }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </form>
-                                <form method="POST" style="display:inline;" onsubmit="return confirm('Supprimer cette tâche ?');">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="action" value="delete">
-                                    <input type="hidden" name="task_id" value="{{ task.id }}">
-                                    <button type="submit" class="btn-gray">Supprimer</button>
-                                </form>
-                                {% endif %}
+                                <span class="task-validation-badge {% if task.dt_validated %}is-validated{% elif task.agent_done %}is-awaiting{% else %}is-todo{% endif %}">
+                                    {{ task.validation_label }}
+                                </span>
+                                <div class="task-validation-actions">
+                                    {% if not task.agent_done %}
+                                        {% if request.user.id == task.assigned_to_id or can_manage_project_tasks %}
+                                        <form method="POST">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="task_agent_done">
+                                            <input type="hidden" name="task_id" value="{{ task.id }}">
+                                            <button type="submit" class="is-primary">{% if can_manage_project_tasks and request.user.id != task.assigned_to_id %}Marquer fait (à sa place){% else %}J’ai terminé{% endif %}</button>
+                                        </form>
+                                        {% endif %}
+                                    {% endif %}
+                                    {% if can_manage_project_tasks and not task.dt_validated %}
+                                    <form method="POST">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="task_dt_validate">
+                                        <input type="hidden" name="task_id" value="{{ task.id }}">
+                                        <button type="submit" class="is-ok">Valider DT</button>
+                                    </form>
+                                    {% endif %}
+                                    {% if can_manage_project_tasks and task.agent_done or can_manage_project_tasks and task.dt_validated %}
+                                    <form method="POST">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="task_dt_reset">
+                                        <input type="hidden" name="task_id" value="{{ task.id }}">
+                                        <button type="submit">Réouvrir</button>
+                                    </form>
+                                    {% endif %}
+                                    {% if is_management or can_manage_project_tasks %}
+                                    <form method="POST" style="display:inline;" onsubmit="return confirm('Supprimer cette tâche ?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="task_id" value="{{ task.id }}">
+                                        <button type="submit" class="btn-gray">Supprimer</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
                             </div>
                         </div>
                         {% endfor %}
                     </div>
                     {% empty %}
-                    <p style="color:#a1a1aa;">Aucune tâche générée pour ce projet.</p>
+                    <p style="color:#a1a1aa;">Aucune tâche sur ce projet. Assignez-les manuellement.</p>
                     {% endfor %}
                 </div>
             </div>

@@ -209,6 +209,50 @@ class Project(models.Model):
             'complete': stats['complete'],
         }
 
+    def task_progress_summary(self):
+        """Progression des tâches manuelles (validation double agent + DT)."""
+        tasks = list(self.tasks.all())
+        total = len(tasks)
+        validated = [t for t in tasks if t.dt_validated]
+        awaiting = [t for t in tasks if t.agent_done and not t.dt_validated]
+        todo = [t for t in tasks if not t.agent_done]
+        percent = int(round((len(validated) * 100) / total)) if total else 0
+
+        by_person = {}
+        for task in tasks:
+            key = task.assigned_to_id
+            if key not in by_person:
+                by_person[key] = {
+                    'user': task.assigned_to,
+                    'total': 0,
+                    'validated': 0,
+                    'awaiting': 0,
+                    'todo': 0,
+                }
+            row = by_person[key]
+            row['total'] += 1
+            if task.dt_validated:
+                row['validated'] += 1
+            elif task.agent_done:
+                row['awaiting'] += 1
+            else:
+                row['todo'] += 1
+
+        people = sorted(
+            by_person.values(),
+            key=lambda r: (-r['validated'], r['user'].get_display_name().lower()),
+        )
+        return {
+            'total': total,
+            'validated': len(validated),
+            'awaiting': len(awaiting),
+            'todo': len(todo),
+            'percent': percent,
+            'complete': total > 0 and len(validated) == total,
+            'people': people,
+            'remaining_titles': [t.title for t in todo[:6]],
+        }
+
 
 class ProjectChecklistItem(models.Model):
     """Étape de production du projet (modèle fixe par branche)."""
@@ -380,6 +424,25 @@ class ProjectTask(models.Model):
     order = models.PositiveSmallIntegerField(default=0)
     started_at = models.DateTimeField(blank=True, null=True)
     completed_at = models.DateTimeField(blank=True, null=True)
+    # Validation double : agent concerné + DT / Assistant
+    agent_done = models.BooleanField(default=False, db_index=True)
+    agent_done_at = models.DateTimeField(blank=True, null=True)
+    agent_done_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name='agent_completed_tasks',
+        blank=True,
+        null=True,
+    )
+    dt_validated = models.BooleanField(default=False, db_index=True)
+    dt_validated_at = models.DateTimeField(blank=True, null=True)
+    dt_validated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name='dt_validated_tasks',
+        blank=True,
+        null=True,
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     labels = models.ManyToManyField('TaskLabel', blank=True, related_name='tasks')
@@ -401,6 +464,18 @@ class ProjectTask(models.Model):
         member_ids = set(self.members.values_list('id', flat=True))
         member_ids.add(self.assigned_to_id)
         return member_ids
+
+    @property
+    def is_fully_validated(self):
+        return bool(self.agent_done and self.dt_validated)
+
+    @property
+    def validation_label(self):
+        if self.is_fully_validated:
+            return 'Validée'
+        if self.agent_done:
+            return 'En attente DT'
+        return 'À faire'
 
 
 class TaskLabel(models.Model):

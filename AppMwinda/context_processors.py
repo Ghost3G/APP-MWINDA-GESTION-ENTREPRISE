@@ -12,10 +12,23 @@ def _app_meta():
     }
 
 
+def _should_show_new_year_greeting(request):
+    """True une seule fois juste après une connexion, du 1er déc. au 31 janv."""
+    if not getattr(request, 'session', None):
+        return False
+    if not request.session.pop('show_new_year_greeting', False):
+        return False
+    from django.utils import timezone
+
+    today = timezone.localdate()
+    return today.month == 12 or today.month == 1
+
+
 def app_notifications(request):
     if not request.user.is_authenticated:
         return {
             **_app_meta(),
+            'show_new_year_greeting': False,
             'unread_messages_count': 0,
             'unread_project_assignments': 0,
             'unread_task_assignments': 0,
@@ -180,6 +193,7 @@ def app_notifications(request):
 
     return {
         **_app_meta(),
+        'show_new_year_greeting': _should_show_new_year_greeting(request),
         'unread_messages_count': unread_messages_count,
         'unread_project_assignments': unread_project_assignments,
         'unread_task_assignments': unread_task_assignments,

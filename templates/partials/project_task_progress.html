@@ -1,0 +1,51 @@
+{% with tp=project.task_progress_summary %}
+<section class="project-task-progress" aria-label="Progression des tâches">
+    <header class="project-task-progress__head">
+        <h4>Évolution des tâches</h4>
+        <span class="project-task-progress__pct{% if tp.complete %} is-complete{% endif %}">{{ tp.percent }}%</span>
+    </header>
+
+    {% if tp.total %}
+    <div class="project-task-progress__chart" role="img" aria-label="Validées {{ tp.validated }}, en attente DT {{ tp.awaiting }}, restantes {{ tp.todo }}">
+        <div class="project-task-progress__bar">
+            {% if tp.validated %}<span class="is-validated" style="width: {% widthratio tp.validated tp.total 100 %}%;" title="Validées"></span>{% endif %}
+            {% if tp.awaiting %}<span class="is-awaiting" style="width: {% widthratio tp.awaiting tp.total 100 %}%;" title="En attente DT"></span>{% endif %}
+            {% if tp.todo %}<span class="is-todo" style="width: {% widthratio tp.todo tp.total 100 %}%;" title="Restantes"></span>{% endif %}
+        </div>
+        <ul class="project-task-progress__legend">
+            <li><i class="dot is-validated"></i> Validées {{ tp.validated }}</li>
+            <li><i class="dot is-awaiting"></i> Attente DT {{ tp.awaiting }}</li>
+            <li><i class="dot is-todo"></i> Restantes {{ tp.todo }}</li>
+        </ul>
+    </div>
+
+    <div class="project-task-progress__people">
+        <h5>Par personne</h5>
+        <ul>
+            {% for row in tp.people %}
+            <li>
+                <span class="name">{{ row.user.get_display_name }}</span>
+                <span class="meta">
+                    {% if row.validated == row.total %}
+                        ✓ {{ row.validated }}/{{ row.total }}
+                    {% else %}
+                        {{ row.validated }}/{{ row.total }} faits
+                        {% if row.awaiting %} · {{ row.awaiting }} attente DT{% endif %}
+                        {% if row.todo %} · {{ row.todo }} restant{{ row.todo|pluralize }}{% endif %}
+                    {% endif %}
+                </span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    {% if tp.remaining_titles %}
+    <p class="project-task-progress__rest">
+        Reste : {{ tp.remaining_titles|join:", " }}{% if tp.todo > tp.remaining_titles|length %}…{% endif %}
+    </p>
+    {% endif %}
+    {% else %}
+    <p class="project-task-progress__empty">Aucune tâche assignée pour l’instant. Assignez-les manuellement.</p>
+    {% endif %}
+</section>
+{% endwith %}

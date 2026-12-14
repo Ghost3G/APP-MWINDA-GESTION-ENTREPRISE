@@ -1,0 +1,180 @@
+.project-task-progress {
+    margin: 12px 0 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(12, 12, 14, 0.55);
+}
+
+.project-task-progress__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.project-task-progress__head h4,
+.project-task-progress__people h5 {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #e4e4e7;
+}
+
+.project-task-progress__pct {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #fb923c;
+    background: rgba(249, 115, 22, 0.14);
+    border: 1px solid rgba(249, 115, 22, 0.35);
+    border-radius: 999px;
+    padding: 2px 8px;
+}
+
+.project-task-progress__pct.is-complete {
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.12);
+    border-color: rgba(74, 222, 128, 0.35);
+}
+
+.project-task-progress__bar {
+    display: flex;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.project-task-progress__bar span {
+    display: block;
+    height: 100%;
+}
+
+.project-task-progress__bar .is-validated,
+.project-task-progress .dot.is-validated {
+    background: #4ade80;
+}
+
+.project-task-progress__bar .is-awaiting,
+.project-task-progress .dot.is-awaiting {
+    background: #fde047;
+}
+
+.project-task-progress__bar .is-todo,
+.project-task-progress .dot.is-todo {
+    background: #52525b;
+}
+
+.project-task-progress__legend {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    font-size: 0.72rem;
+    color: #a1a1aa;
+}
+
+.project-task-progress__legend .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+.project-task-progress__people {
+    margin-top: 12px;
+}
+
+.project-task-progress__people ul {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+}
+
+.project-task-progress__people li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.82rem;
+    color: #d4d4d8;
+}
+
+.project-task-progress__people .name {
+    font-weight: 700;
+}
+
+.project-task-progress__people .meta {
+    color: #a1a1aa;
+    text-align: right;
+}
+
+.project-task-progress__rest,
+.project-task-progress__empty {
+    margin: 10px 0 0;
+    font-size: 0.74rem;
+    line-height: 1.4;
+    color: #71717a;
+}
+
+.task-validation-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 800;
+}
+
+.task-validation-badge.is-todo {
+    background: rgba(113, 113, 122, 0.25);
+    color: #d4d4d8;
+}
+
+.task-validation-badge.is-awaiting {
+    background: rgba(253, 224, 71, 0.18);
+    color: #fde047;
+}
+
+.task-validation-badge.is-validated {
+    background: rgba(74, 222, 128, 0.16);
+    color: #4ade80;
+}
+
+.task-validation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.task-validation-actions button {
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f4f4f5;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.task-validation-actions .is-primary {
+    background: rgba(253, 224, 71, 0.9);
+    color: #111827;
+    border-color: transparent;
+}
+
+.task-validation-actions .is-ok {
+    background: rgba(74, 222, 128, 0.2);
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.35);
+}

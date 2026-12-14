@@ -63,6 +63,8 @@ def login_view(request):
             record_login_attempt(username, client_ip, True)
             clear_failed_attempts(username, client_ip)
             login(request, user)
+            # Animation « Bonne Année » une fois après chaque connexion (période festive)
+            request.session['show_new_year_greeting'] = True
             write_audit_log(user, "login_success", path=request.path, method="POST")
             try:
                 has_open_work = AgentTimeEntry.objects.filter(

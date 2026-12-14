@@ -161,9 +161,18 @@
     <div class="login-wrapper">
         <div class="login-card">
             <div class="login-header">
+                {% now "m" as festive_m %}
+                {% now "d" as festive_d %}
+                {% if festive_m == "12" or festive_m == "01" and festive_d <= "06" %}
+                <div class="logo-container logo-festive">
+                    <img src="{% static 'images/logo_agence_noir.png' %}" alt="AppMwinda">
+                    {% include "partials/festive_santa_hat.html" %}
+                </div>
+                {% else %}
                 <div class="logo-container">
                     <img src="{% static 'images/logo_agence_noir.png' %}" alt="AppMwinda">
                 </div>
+                {% endif %}
                 <h1>Bienvenue</h1>
                 <p>Plateforme de gestion Agence Mwinda — projets, équipes et opérations.</p>
             </div>

@@ -1325,6 +1325,7 @@
                                             {% endif %}
                                         </div>
                                     </div>
+                                    {% include "partials/project_task_progress.html" %}
                                     <div class="project-footer">
                                         <a class="btn-card-primary" href="{% url 'project_detail' project.id %}">Voir le projet</a>
                                         {% if can_create_project %}

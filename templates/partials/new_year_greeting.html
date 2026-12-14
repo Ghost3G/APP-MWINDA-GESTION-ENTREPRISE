@@ -1,0 +1,31 @@
+{% load static %}
+{% if show_new_year_greeting %}
+<link rel="stylesheet" href="{% static 'css/mw-newyear.css' %}?v=20261214a">
+<div
+    class="ny-overlay"
+    id="nyOverlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="nyTitle"
+    tabindex="-1"
+>
+    <div class="ny-burst" aria-hidden="true"></div>
+    <div class="ny-rings" aria-hidden="true">
+        <span></span><span></span><span></span>
+    </div>
+    <div class="ny-card" onclick="event.stopPropagation()">
+        <span class="ny-eyebrow">Agence Mwinda</span>
+        <h2 class="ny-title" id="nyTitle">Bonne Année</h2>
+        <p class="ny-year" aria-hidden="true">2027</p>
+        <p class="ny-sub">
+            {% if current_user_profile %}
+                {{ current_user_profile.short_name|default:current_user_profile.display_name }}, toute l’équipe vous souhaite une année pleine de réussites.
+            {% else %}
+                Toute l’équipe vous souhaite une année pleine de réussites.
+            {% endif %}
+        </p>
+        <button type="button" class="ny-btn" data-ny-close>Continuer</button>
+    </div>
+</div>
+<script src="{% static 'js/mw-newyear.js' %}?v=20261214a" defer></script>
+{% endif %}

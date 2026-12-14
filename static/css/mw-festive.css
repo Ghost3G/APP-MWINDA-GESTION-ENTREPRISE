@@ -1,0 +1,82 @@
+/* Touche festive discrète (1er déc. → 6 janv.) — logo + bandeau */
+.brand-mark--festive,
+.logo-festive {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.brand-mark--festive .logo-image,
+.logo-festive img {
+    position: relative;
+    z-index: 1;
+}
+
+/* Petit chapeau Père Noël posé sur le logo */
+.festive-santa-hat {
+    position: absolute;
+    top: -10px;
+    left: 42%;
+    width: 28px;
+    height: 22px;
+    z-index: 2;
+    pointer-events: none;
+    transform: rotate(-18deg);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+
+.festive-santa-hat svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.logo-festive .festive-santa-hat {
+    top: -14px;
+    left: 48%;
+    width: 36px;
+    height: 28px;
+}
+
+/* Légère touche sur le bandeau jaune */
+.app-header--festive {
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.2),
+        0 0 0 1px rgba(220, 38, 38, 0.12),
+        inset 0 -2px 0 rgba(22, 163, 74, 0.35) !important;
+}
+
+.app-header--festive::after {
+    content: "Joyeuses fêtes";
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    transform: translateX(-50%);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: rgba(17, 24, 39, 0.55);
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+    .festive-santa-hat {
+        width: 22px;
+        height: 18px;
+        top: -8px;
+        left: 40%;
+    }
+
+    .logo-festive .festive-santa-hat {
+        width: 28px;
+        height: 22px;
+        top: -10px;
+    }
+
+    .app-header--festive::after {
+        font-size: 0.55rem;
+        bottom: 2px;
+    }
+}
