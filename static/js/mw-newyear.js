@@ -3,7 +3,7 @@
     if (!overlay) return;
 
     const burst = overlay.querySelector('.ny-burst');
-    const closeBtn = overlay.querySelector('[data-ny-close]');
+    const closeBtns = overlay.querySelectorAll('[data-ny-close]');
     const colors = ['#fde047', '#facc15', '#ef4444', '#22c55e', '#f8fafc', '#fb923c'];
     let closed = false;
 
@@ -30,17 +30,12 @@
     };
 
     spawnParticles();
-    closeBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        close();
-    });
-    overlay.addEventListener('click', close);
-    overlay.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
+    closeBtns.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
             close();
-        }
+        });
     });
-    window.setTimeout(close, 7800);
+    // Reste affiché jusqu'au clic Merci / Continuer (pas de fermeture auto)
     window.requestAnimationFrame(() => overlay.focus());
 })();

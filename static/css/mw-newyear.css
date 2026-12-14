@@ -120,6 +120,15 @@
     animation: ny-rise 0.55s ease 0.95s forwards;
 }
 
+.ny-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    opacity: 0;
+    animation: ny-rise 0.5s ease 1.15s forwards;
+}
+
 .ny-btn {
     appearance: none;
     border: none;
@@ -132,14 +141,24 @@
     color: #111827;
     background: linear-gradient(90deg, #fde047, #facc15);
     box-shadow: 0 12px 28px rgba(250, 204, 21, 0.35);
-    opacity: 0;
-    animation: ny-rise 0.5s ease 1.15s forwards;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ny-btn--ghost {
+    color: #f8fafc;
+    background: transparent;
+    border: 1px solid rgba(253, 224, 71, 0.45);
+    box-shadow: none;
 }
 
 .ny-btn:hover {
     transform: translateY(-1px);
     box-shadow: 0 16px 32px rgba(250, 204, 21, 0.45);
+}
+
+.ny-btn--ghost:hover {
+    background: rgba(253, 224, 71, 0.12);
+    box-shadow: none;
 }
 
 .ny-btn:active {
@@ -250,6 +269,7 @@
     .ny-title,
     .ny-year,
     .ny-sub,
+    .ny-actions,
     .ny-btn,
     .ny-particle,
     .ny-rings span {

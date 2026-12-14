@@ -44,6 +44,10 @@
 .app-header--festive {
     position: sticky;
     overflow: hidden;
+    min-height: 88px !important;
+    height: auto !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
     box-shadow:
         0 10px 30px rgba(0, 0, 0, 0.2),
         0 0 0 1px rgba(220, 38, 38, 0.12),
@@ -62,8 +66,8 @@
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    width: min(52vw, 520px);
-    height: 44px;
+    width: min(68vw, 720px);
+    height: 64px;
     display: grid;
     place-items: center;
     pointer-events: none;
@@ -102,16 +106,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 14px;
     font-family: "Plus Jakarta Sans", system-ui, sans-serif;
     font-weight: 800;
-    font-size: clamp(0.85rem, 2.1vw, 1.15rem);
-    letter-spacing: 0.04em;
+    font-size: clamp(1.15rem, 3.2vw, 1.85rem);
+    letter-spacing: 0.045em;
     color: #111827;
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
     opacity: 0;
     transform: translateY(10px) scale(0.96);
     animation: festive-msg 8s ease-in-out infinite;
+    white-space: nowrap;
 }
 
 .festive-banner__msg--ny {
@@ -130,12 +135,13 @@
 
 .festive-banner__spark {
     display: inline-block;
-    width: 8px;
-    height: 8px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
     background: #dc2626;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55);
     animation: festive-spark 1.4s ease-in-out infinite;
+    flex-shrink: 0;
 }
 
 .festive-banner__spark--green {
@@ -208,30 +214,35 @@
 
 @media (max-width: 900px) {
     .festive-banner {
-        width: min(42vw, 280px);
+        width: min(58vw, 420px);
+        height: 56px;
     }
 
     .festive-banner__msg {
-        font-size: 0.78rem;
-        gap: 6px;
+        font-size: clamp(0.95rem, 2.6vw, 1.35rem);
+        gap: 10px;
     }
 }
 
 @media (max-width: 640px) {
+    .app-header--festive {
+        min-height: 76px !important;
+    }
+
     .festive-banner {
-        width: min(36vw, 150px);
-        height: 36px;
+        width: min(48vw, 220px);
+        height: 48px;
     }
 
     .festive-banner__msg {
-        font-size: 0.62rem;
+        font-size: 0.78rem;
         letter-spacing: 0.02em;
-        gap: 4px;
+        gap: 6px;
     }
 
     .festive-banner__spark {
-        width: 5px;
-        height: 5px;
+        width: 8px;
+        height: 8px;
     }
 
     .festive-santa-hat {

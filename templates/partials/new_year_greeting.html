@@ -1,6 +1,6 @@
 {% load static %}
 {% if show_new_year_greeting %}
-<link rel="stylesheet" href="{% static 'css/mw-newyear.css' %}?v=20261214a">
+<link rel="stylesheet" href="{% static 'css/mw-newyear.css' %}?v=20261214b">
 <div
     class="ny-overlay"
     id="nyOverlay"
@@ -13,7 +13,7 @@
     <div class="ny-rings" aria-hidden="true">
         <span></span><span></span><span></span>
     </div>
-    <div class="ny-card" onclick="event.stopPropagation()">
+    <div class="ny-card">
         <span class="ny-eyebrow">Agence Mwinda</span>
         <h2 class="ny-title" id="nyTitle">Bonne Année</h2>
         <p class="ny-year" aria-hidden="true">2027</p>
@@ -24,8 +24,11 @@
                 Toute l’équipe vous souhaite une année pleine de réussites.
             {% endif %}
         </p>
-        <button type="button" class="ny-btn" data-ny-close>Continuer</button>
+        <div class="ny-actions">
+            <button type="button" class="ny-btn ny-btn--ghost" data-ny-close>Merci</button>
+            <button type="button" class="ny-btn" data-ny-close>Continuer</button>
+        </div>
     </div>
 </div>
-<script src="{% static 'js/mw-newyear.js' %}?v=20261214a" defer></script>
+<script src="{% static 'js/mw-newyear.js' %}?v=20261214b" defer></script>
 {% endif %}
